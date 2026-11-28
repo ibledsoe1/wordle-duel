@@ -10,7 +10,7 @@ from client.config import (
 from client import network
 from client.network import NetworkError
 from client.error_messages import error_text
-from client.player import Player
+from client.models import Player
 from client.screens.base import Screen
 from client.widgets.button import Button
 from client.widgets.text_input import TextInput

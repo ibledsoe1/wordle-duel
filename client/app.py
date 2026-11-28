@@ -1,6 +1,6 @@
 import pygame
 from client.config import BACKGROUND_COLOR
-from client.player import Player
+from client.models import Player
 
 class App:
     def __init__(self, screen, fonts):
@@ -9,6 +9,7 @@ class App:
         self.running = True
         self.current_screen = None # The screen that gets drawn on the window surface
         self.player = Player()
+        self.match_result = None
 
     def switch_screen(self, target_screen):
         self.current_screen = target_screen(self)
