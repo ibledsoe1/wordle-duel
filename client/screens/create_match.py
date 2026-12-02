@@ -12,6 +12,7 @@ from client.network import NetworkError
 from client.error_messages import error_text
 from client.models import Player
 from client.screens.base import Screen
+from client.screens.waiting_room import WaitingRoomScreen
 from client.widgets.button import Button
 from client.widgets.text_input import TextInput
 
@@ -89,7 +90,7 @@ class CreateMatchScreen(Screen):
             return
         self.error = ""
         self.app.player = Player(name, data["player_id"], data["match_id"])
-        # self.app.switch_screen(WaitingRoomScreen)
+        self.app.switch_screen(WaitingRoomScreen)
     
 
     def draw(self) -> None:
