@@ -28,6 +28,8 @@ class OpponentUpdateMessage(WsMessage):
     type: Literal["opponent_update"] = "opponent_update"
     colors: list[LetterStatus] = Field(min_length=WORD_LENGTH, max_length=WORD_LENGTH)
     solved_count: int = Field(ge=0)
+    puzzle_number: int = Field(ge=0)
+    puzzle_ended: bool
 
 
 class MatchEndMessage(WsMessage):
