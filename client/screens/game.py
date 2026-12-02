@@ -4,6 +4,7 @@ from client import network
 from client.error_messages import error_text
 from client.config import TEXT_COLOR, ERROR_COLOR, BODY_FONT_PATH
 from client.player_view_state import PlayerViewState, MAX_GUESSES, WORD_LENGTH
+from client.opponent_view_state import OpponentViewState
 from client.models import MatchResult
 from client.screens.base import Screen
 from client.screens.results import ResultsScreen
@@ -33,9 +34,11 @@ class GameScreen(Screen):
         self.center_x = width // 2
 
         self.state = PlayerViewState()
+        self.opponent = OpponentViewState()
         self.popup = ""
         self.popup_until = 0
         self.clear_at: int | None = None
+        self.opponent_clear_at: int | None = None
         self.seconds_left: int | None = None # placeholder until ticks arrive
 
         self.tile = int(height * 0.078)
@@ -43,6 +46,9 @@ class GameScreen(Screen):
         board_width = WORD_LENGTH * self.tile + (WORD_LENGTH - 1) * self.gap
         self.board_left = self.center_x - board_width // 2
         self.board_top = int(height * 0.15)
+
+        self.mini_tile = int(self.tile * 0.4)
+        self.mini_gap = max(1, self.mini_tile // 8)
 
         self.keys: list[tuple[str, pygame.Rect]] = []
         self._build_keys()
@@ -118,6 +124,7 @@ class GameScreen(Screen):
         elif message["type"] == "match_end":
             self.app.match_result = MatchResult(message["winner"], self.state.solved_count)
             self.app.switch_screen(ResultsScreen)
+        # TODO: handle opponent update
 
 
 
@@ -130,10 +137,12 @@ class GameScreen(Screen):
         if self.clear_at is not None and now >= self.clear_at:
             self.state.clear_board()
             self.clear_at = None
+        # TODO: handle opponent clear
 
     
     def draw(self) -> None:
         self._draw_top_bar()
+        self._draw_opponent_panel()
         self._draw_board()
         self._draw_keyboard()
 
@@ -181,6 +190,33 @@ class GameScreen(Screen):
                 if letter:
                     char = self.fonts.guess_tiles.render(letter, True, TEXT_COLOR)
                     self.screen.blit(char, char.get_rect(center=rect.center))
+
+    def _draw_opponent_panel(self) -> None:
+        font = self.fonts.body
+        line_h = font.get_linesize()
+        x = int(self.width * 0.03)
+        y = int(self.height * 0.04)
+        grid_offset = int(self.width * 0.03)
+
+        title = font.render("Opponent", True, TEXT_COLOR)
+        self.screen.blit(title, (x, y))
+        puzzle = font.render(f"Puzzle {self.opponent.puzzle_number}", True, TEXT_COLOR)
+        self.screen.blit(puzzle, (x, y + line_h))
+
+        grid_top = y + 2 * line_h + self.mini_gap * 4
+        step = self.mini_tile + self.mini_gap
+        for row in range(MAX_GUESSES):
+            for col in range(WORD_LENGTH):
+                rect = pygame.Rect(x + grid_offset + col * step, grid_top + row * step, self.mini_tile, self.mini_tile)
+                if row < len(self.opponent.rows):
+                    color = TILE_COLORS[self.opponent.rows[row][col]]
+                    pygame.draw.rect(self.screen, color, rect, border_radius=2)
+                else:
+                    pygame.draw.rect(self.screen, EMPTY_OUTLINE, rect, width=1, border_radius=2)
+
+        solved_y = grid_top + MAX_GUESSES * step + self.mini_gap * 4
+        solved = font.render(f"Solved: {self.opponent.solved_count}", True, TEXT_COLOR)
+        self.screen.blit(solved, (x, solved_y))
 
     def _draw_keyboard(self) -> None:
         for label, rect in self.keys:
