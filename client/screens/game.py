@@ -121,10 +121,20 @@ class GameScreen(Screen):
     def handle_message(self, message: dict) -> None:
         if message["type"] == "tick" and message["phase"] == "active":
             self.seconds_left = message["seconds_left"]
+        elif message["type"] == "opponent_update":
+            self.opponent.apply_update(
+                message["colors"],
+                message["puzzle_number"],
+                message["puzzle_ended"],
+                message["solved_count"],
+            )
+            if message["puzzle_ended"]:
+                self.opponent_clear_at = pygame.time.get_ticks() + PAUSE_MS
+            else:
+                self.opponent_clear_at = None
         elif message["type"] == "match_end":
             self.app.match_result = MatchResult(message["winner"], self.state.solved_count)
             self.app.switch_screen(ResultsScreen)
-        # TODO: handle opponent update
 
 
 
@@ -137,7 +147,9 @@ class GameScreen(Screen):
         if self.clear_at is not None and now >= self.clear_at:
             self.state.clear_board()
             self.clear_at = None
-        # TODO: handle opponent clear
+        if self.opponent_clear_at is not None and now >= self.opponent_clear_at:
+            self.opponent.clear_board()
+            self.opponent_clear_at = None
 
     
     def draw(self) -> None:
