@@ -1,8 +1,12 @@
 import pygame
 
+from client import network
+from client.error_messages import error_text
 from client.config import TEXT_COLOR, ERROR_COLOR, BODY_FONT_PATH
 from client.player_view_state import PlayerViewState, MAX_GUESSES, WORD_LENGTH
+from client.models import MatchResult
 from client.screens.base import Screen
+from client.screens.results import ResultsScreen
 
 TILE_COLORS = {
     "correct": (108, 169, 101),
@@ -86,12 +90,45 @@ class GameScreen(Screen):
             self.state.type_letter(label)
 
 
-    # TODO: add submit functionality
+    def submit(self) -> None:
+        if self.state.finished:
+            return
+        if not self.state.can_submit():
+            self.show_popup("Not enough letters")
+        guess = self.state.current
+        player = self.app.player
 
-    # TODO: add ws message handling
+        try:
+            data = network.submit_guess(player.match_id, player.player_id, guess)
+        except network.NetworkError as e:
+            self.show_popup(error_text(e.error_name))
+            return
+        self.state.apply_result(guess, data["colors"], data["puzzle_ended"], data["solved"])
+        if data["puzzle_ended"]:
+            self.clear_at = pygame.time.get_ticks() + PAUSE_MS
 
-    # TODO: add error popups
-        
+    def show_popup(self, text: str) -> None:
+        self.popup = text
+        self.popup_until = pygame.time.get_ticks() + POPUP_MS
+
+    def handle_message(self, message: dict) -> None:
+        if message["type"] == "tick" and message["phase"] == "active":
+            self.seconds_left = message["seconds_left"]
+        elif message["type"] == "match_end":
+            self.app.match_result = MatchResult(message["winner"], self.state.solved_count)
+            self.app.switch_screen(ResultsScreen)
+
+
+
+    # Per frame functions
+
+    def update(self) -> None:
+        now = pygame.time.get_ticks()
+        if self.popup and now >= self.popup_until:
+            self.popup = ""
+        if self.clear_at is not None and now >= self.clear_at:
+            self.state.clear_board()
+            self.clear_at = None
 
     
     def draw(self) -> None:
@@ -113,6 +150,10 @@ class GameScreen(Screen):
 
         solved = font.render(f"Solved: {self.state.solved_count}", True, TEXT_COLOR)
         self.screen.blit(solved, solved.get_rect(midright=(self.width - int(self.width * 0.03), y)))
+
+        if self.popup:
+            popup = font.render(self.popup, True, ERROR_COLOR)
+            self.screen.blit(popup, popup.get_rect(center=(self.center_x, int(self.height * 0.115))))
 
     def _draw_board(self) -> None:
         rows = self.state.rows
