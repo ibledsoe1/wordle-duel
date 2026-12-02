@@ -66,9 +66,9 @@ class WsClient:
             if self._closing.is_set(): # if close() ran while this was connecting
                 self._socket.close()
                 return
-            for raw in self._socket:
-                self.handle(raw)
-        except (OSError, TimeoutError, WebSocketException):
+            for raw in self._socket: # blocks until a message arrives, ends when conn closes, each msg goes to _handle
+                self._handle(raw)
+        except (OSError, TimeoutError, WebSocketException): # catch connection failures so thread doesn't crash with a traceback
             pass
         finally:
             # report drops that were not caused by player
