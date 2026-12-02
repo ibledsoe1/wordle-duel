@@ -88,13 +88,13 @@ def get_match_state(
 
 @router.post(
     "/{match_id}/guesses",
-    response_model=GuessRequest,
+    response_model=GuessResponse,
     summary="Submit a guess",
     description="Score a submitted guess for the authenticated player."
 )
 async def submit_guess(
     match_id: str, 
-    data: GuessRequest,
+    data: GuessResponse,
     token: str | None = Depends(get_match_manager),
     manager: MatchManager = Depends(get_match_manager),
     connections: ConnectionManager = Depends(get_connection_manager),
@@ -106,12 +106,18 @@ async def submit_guess(
 
     match = manager.get_match(match_id)
     player = manager.authenticate_player(match, token)
+
+    # player.puzzle_number alreadyy moved on if this guess ended the puzzle
+    guess_puzzle = player.puzzle_number - 1 if result.puzzle_ended else player.puzzle_number
+
     await connections.send_to_others(
         match.config.match_id,
         player.player_id,
         OpponentUpdateMessage(
             colors=result.colors,
             solved_count=player.solved_count,
+            puzzle_number=guess_puzzle,
+            puzzle_ended=result.puzzle_ended
         ),
     )
     return result
