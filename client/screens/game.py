@@ -95,6 +95,7 @@ class GameScreen(Screen):
             return
         if not self.state.can_submit():
             self.show_popup("Not enough letters")
+            return
         guess = self.state.current
         player = self.app.player
 
