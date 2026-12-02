@@ -1,6 +1,7 @@
 import pygame
 from client.config import TEXT_COLOR, HOVER_COLOR
 from client.screens.base import Screen
+from client.screens.game import GameScreen
 from client.widgets.button import Button
 
 class WaitingRoomScreen(Screen):
@@ -23,7 +24,15 @@ class WaitingRoomScreen(Screen):
             3
         )
 
-    # TODO: handle websocket messages 
+
+    def handle_message(self, message: dict) -> None:
+        if message["type"] != "tick":
+            return
+        if message["phase"] == "countdown":
+            self.phase = "countdown"
+            self.seconds_left = message["seconds_left"]
+        elif message["phase"] == "active":
+            self.app.switch_screen(GameScreen)
 
 
     def handle_input(self, event) -> None:
@@ -48,7 +57,7 @@ class WaitingRoomScreen(Screen):
         self.screen.blit(heading, heading.get_rect(center=(self.center_x, int(height * 0.15))))
 
         code = self.fonts.body.render(f"Match code: {self.app.player.match_id}", True, TEXT_COLOR)
-        self.screen.blit(code, code.get_rect(center=(self.center_x, int(height * 0.4))))
+        self.sccreen.blit(code, code.get_rect(center=(self.center_x, int(height * 0.4))))
 
         if self.phase == "waiting":
             status = "Waiting for opponent..."
