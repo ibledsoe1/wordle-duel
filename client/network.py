@@ -30,8 +30,8 @@ def _post(path: str, body: dict) -> dict:
         error_name = None
     raise NetworkError(error_name or "unknown_error")
 
-def create_match(name: str, duration_seconds: int) -> dict:
-    return _post("/matches", {"name": name, "duration_seconds": duration_seconds})
+def create_match(name: str, duration_seconds: int, word_count: int) -> dict:
+    return _post("/matches", {"name": name, "duration_seconds": duration_seconds, "word_count": word_count})
 
 def join_match(match_id: str, name: str) -> dict:
     return _post(f"/matches/{match_id.strip()}/players", {"name": name})
