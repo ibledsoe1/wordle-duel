@@ -31,7 +31,7 @@ class ResultsScreen(Screen):
 
     def go_home(self) -> None:
         from client.screens.home import HomeScreen
-        # TODO: close ws here
+        self.app.ws.close_ws()
         self.app.switch_screen(HomeScreen)
 
 
