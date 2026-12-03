@@ -1,8 +1,9 @@
 import pygame
-from client.config import TEXT_COLOR, HOVER_COLOR
+from client.config import TEXT_COLOR, HOVER_COLOR, SERVER_URL
 from client.screens.base import Screen
 from client.screens.game import GameScreen
 from client.widgets.button import Button
+from client.ws_client import WsClient, build_ws_url
 
 class WaitingRoomScreen(Screen):
     def __init__(self, app):
@@ -23,6 +24,12 @@ class WaitingRoomScreen(Screen):
             padding, 
             3
         )
+
+        # Open ws
+        player = self.app.player
+        self.app.close_ws() # close an earlier socket if it's open
+        self.app.ws = WsClient(build_ws_url(SERVER_URL, player.match_id), player.player_id)
+        self.app.ws.start()
 
 
     def handle_message(self, message: dict) -> None:
@@ -46,7 +53,7 @@ class WaitingRoomScreen(Screen):
 
     def leave(self) -> None:
         from client.screens.home import HomeScreen  # local import avoids a cycle
-        # TODO: close websocket here
+        self.app.ws.close_ws()
         self.app.switch_screen(HomeScreen)
 
 
@@ -57,7 +64,7 @@ class WaitingRoomScreen(Screen):
         self.screen.blit(heading, heading.get_rect(center=(self.center_x, int(height * 0.15))))
 
         code = self.fonts.body.render(f"Match code: {self.app.player.match_id}", True, TEXT_COLOR)
-        self.sccreen.blit(code, code.get_rect(center=(self.center_x, int(height * 0.4))))
+        self.screen.blit(code, code.get_rect(center=(self.center_x, int(height * 0.4))))
 
         if self.phase == "waiting":
             status = "Waiting for opponent..."
