@@ -20,4 +20,8 @@ class Screen(ABC):
 
 
     def handle_input(self, event: pygame.event.Event) -> None:
-        """ Changes state w/ user action, a reaction to a pygame input event."""
+        """Changes state w/ user action, a reaction to a pygame input event."""
+    
+
+    def handle_message(self, message: dict) -> None:
+        """Changes state when server pushes a message (tick, opponent update, match end)."""
