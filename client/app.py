@@ -10,9 +10,15 @@ class App:
         self.current_screen = None # The screen that gets drawn on the window surface
         self.player = Player()
         self.match_result = None
+        self.ws = None
 
     def switch_screen(self, target_screen):
         self.current_screen = target_screen(self)
+
+    def close_ws(self):
+        if self.ws is not None:
+            self.ws.close()
+            self.ws = None
 
     def quit(self):
         self.running = False
@@ -27,6 +33,9 @@ class App:
                     self.quit()
                 else:
                     self.current_screen.handle_input(event)
+            if self.ws is not None:
+                for message in self.ws.poll():
+                    self.current_screen.handle_message(message)
             self.current_screen.update()
             self.screen.fill(BACKGROUND_COLOR)
             self.current_screen.draw()
