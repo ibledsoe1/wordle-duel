@@ -35,4 +35,4 @@ class OpponentUpdateMessage(WsMessage):
 class MatchEndMessage(WsMessage):
     """Sent to players when a match ends."""
     type: Literal["match_end"] = "match_end"
-    winner: str | None
+    result: Literal["win", "lose", "draw"]

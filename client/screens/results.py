@@ -4,6 +4,12 @@ from client.config import TEXT_COLOR, HOVER_COLOR
 from client.screens.base import Screen
 from client.widgets.button import Button
 
+HEADINGS = {
+    "win": "You win!",
+    "lose": "You lose",
+    "draw": "It's a draw",
+}
+
 class ResultsScreen(Screen):
     def __init__(self, app):
         super().__init__(app)
@@ -16,11 +22,7 @@ class ResultsScreen(Screen):
         )
 
     def heading(self) -> str:
-        winner = self.app.match_result.winner # CREATE THIS
-        if winner is None:
-            return "It's a draw"
-        # NOTE: maybe have this also say you win or lose?
-        return f"{winner} wins!"
+        return HEADINGS.get(self.app.match_result.result, "Match over")
 
     def handle_input(self, event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -31,7 +33,7 @@ class ResultsScreen(Screen):
 
     def go_home(self) -> None:
         from client.screens.home import HomeScreen
-        self.app.ws.close_ws()
+        self.app.close_ws()
         self.app.switch_screen(HomeScreen)
 
 

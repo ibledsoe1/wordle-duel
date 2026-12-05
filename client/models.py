@@ -9,5 +9,5 @@ class Player:
 
 @dataclass
 class MatchResult:
-    winner: str | None = None
+    result: str = "draw" # can be win, lose, or draw
     solved_count: int = 0

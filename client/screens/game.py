@@ -133,7 +133,7 @@ class GameScreen(Screen):
             else:
                 self.opponent_clear_at = None
         elif message["type"] == "match_end":
-            self.app.match_result = MatchResult(message["winner"], self.state.solved_count)
+            self.app.match_result = MatchResult(message["result"], self.state.solved_count)
             self.app.switch_screen(ResultsScreen)
 
 
