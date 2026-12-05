@@ -94,7 +94,7 @@ def get_match_state(
 )
 async def submit_guess(
     match_id: str, 
-    data: GuessResponse,
+    data: GuessRequest,
     token: str | None = Depends(get_player_token),
     manager: MatchManager = Depends(get_match_manager),
     connections: ConnectionManager = Depends(get_connection_manager),
