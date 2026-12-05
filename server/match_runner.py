@@ -3,6 +3,7 @@
 import asyncio
 
 from game_engine.models import MatchStatus
+from game_engine.match_winner import decide_winner, build_result
 from server.connection_manager import ConnectionManager
 from server.match_manager import MatchManager
 from server.ws_messages import MatchEndMessage, TickMessage
@@ -34,11 +35,17 @@ class MatchRunner:
     async def _run(self, code: str) -> None:
         try:
             await self._tick_down(code, "countdown", self._countdown_seconds)
+            self._manager.start_match(code)
+            
+            match = self._manager.get_match(code)
+            await self._tick_down(code, "active", match.config.duration_seconds)
             self._manager.finish_match(code)
-
-            # Placeholder winnner=None for now
-            # TODO: real winner and tiebreaker logic next sprint
-            await self._connections.broadcast(code, MatchEndMessage(winner=None))
+            
+            winner = decide_winner(*match.players.values())
+            for player in match.players.values():
+                await self._connections.send_to(
+                    code, player.player_id, MatchEndMessage(result=build_result(player, winner))
+                )
         finally:
             self._tasks.pop(code, None)
 
