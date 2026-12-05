@@ -16,7 +16,7 @@ class NetworkError(Exception):
         super().__init__(error_name)
         self.error_name = error_name
 
-def _post(path: str, body: dict, headers: dict) -> dict:
+def _post(path: str, body: dict, headers: dict | None = None) -> dict:
     try:
         response = httpx.post(f"{SERVER_URL}{path}", json=body, headers=headers, timeout=REQUEST_TIMEOUT)
     except httpx.RequestError:
@@ -38,7 +38,7 @@ def join_match(match_id: str, name: str) -> dict:
 
 def submit_guess(match_id: int, player_id: int, guess: str) -> dict:
     return _post(
-        f"/matches{match_id.strip()}/guesses",
+        f"/matches/{match_id.strip()}/guesses",
         {"guess":guess},
         headers={"Authorization": f"Bearer {player_id}"},
     )
