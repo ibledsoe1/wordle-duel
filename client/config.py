@@ -14,8 +14,13 @@ HEADER_FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "ZillaSlab-Mediu
 BODY_FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "LibreFranklin-VariableFont_wght.ttf"
 BOLD_FONT_PATH = Path(__file__).parent / "assets" / "fonts" / "LibreFranklin-Bold.ttf"
 
-# For testing
-SERVER_URL = "http://127.0.0.1:8000"
+# Return env var if set, if not, use default 2nd arg
+# NOTE: on second computer, set in powershell before running game
+"""
+$env:SERVER_URL = "http://<ip>:8000"
+uv run python -m client.main
+"""
+SERVER_URL = os.getenv("SERVER_URL", "http://127.0.0.1:8000")
 REQUEST_TIMEOUT = 3
 
 DEFAULT_DURATION = 180
