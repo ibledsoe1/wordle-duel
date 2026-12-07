@@ -53,7 +53,7 @@ class WaitingRoomScreen(Screen):
 
     def leave(self) -> None:
         from client.screens.home import HomeScreen  # local import avoids a cycle
-        self.app.ws.close_ws()
+        self.app.close_ws()
         self.app.switch_screen(HomeScreen)
 
 
