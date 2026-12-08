@@ -4,8 +4,6 @@
 from fastapi import APIRouter, Depends, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from server.dependencies import get_match_manager
-from server.match_manager import JoinResult, MatchManager
 from server.schemas import (
     CreateMatchRequest,
     JoinMatchRequest,
@@ -16,7 +14,9 @@ from server.schemas import (
     ErrorResponse,
 )
 from server.connection_manager import ConnectionManager
-from server.dependencies import get_connection_manager, get_match_manager
+from server.match_manager import JoinResult, MatchManager
+from server.match_runner import MatchRunner
+from server.dependencies import get_connection_manager, get_match_manager, get_match_runner
 from server.ws_messages import OpponentUpdateMessage
 from game_engine.player_progress import GuessResult
 
@@ -98,6 +98,7 @@ async def submit_guess(
     token: str | None = Depends(get_player_token),
     manager: MatchManager = Depends(get_match_manager),
     connections: ConnectionManager = Depends(get_connection_manager),
+    runner: MatchRunner = Depends(get_match_runner),
 ) -> GuessResponse:
     """Score the guess, then update the progress to send to the opponent."""
     
@@ -107,7 +108,7 @@ async def submit_guess(
     match = manager.get_match(match_id)
     player = manager.authenticate_player(match, token)
 
-    # player.puzzle_number alreadyy moved on if this guess ended the puzzle
+    # player.puzzle_number already moved on if this guess ended the puzzle
     guess_puzzle = player.puzzle_number - 1 if result.puzzle_ended else player.puzzle_number
 
     await connections.send_to_others(
@@ -120,4 +121,12 @@ async def submit_guess(
             puzzle_ended=result.puzzle_ended
         ),
     )
-    return result
+
+    await runner.end_if_decided(match.config.match_id)
+
+    return GuessResponse(
+        colors=result.colors,
+        puzzle_ended=result.puzzle_ended,
+        solved=result.solved,
+        all_puzzles_done=player.puzzle_number >= len(match.config.word_sequence),
+    )

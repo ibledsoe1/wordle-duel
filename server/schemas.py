@@ -72,6 +72,7 @@ class GuessResponse(BaseModel):
     colors: list[LetterStatus] = Field(description="One color per letter of the guess.")
     puzzle_ended: bool = Field(description="True if this guess finished the word.")
     solved: bool = Field(description="True if the word was guessed correctly.")
+    all_puzzles_done: bool = Field(default=False, description="True if the player has finished every word puzzle in the match.")
 
 
 # NOTE: merged with CreateMatchResponse because it was redundant,
