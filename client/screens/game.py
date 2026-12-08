@@ -39,7 +39,8 @@ class GameScreen(Screen):
         self.popup_until = 0
         self.clear_at: int | None = None
         self.opponent_clear_at: int | None = None
-        self.seconds_left: int | None = None # placeholder until ticks arrive
+        self.seconds_left: int | None = None 
+        self.waiting_for_opponent = False
 
         self.tile = int(height * 0.078)
         self.gap = self.tile // 10
@@ -111,7 +112,9 @@ class GameScreen(Screen):
             self.show_popup(error_text(e.error_name))
             return
         self.state.apply_result(guess, data["colors"], data["puzzle_ended"], data["solved"])
-        if data["puzzle_ended"]:
+        if data.get("all_puzzles_done"):
+            self.waiting_for_opponent = True
+        elif data["puzzle_ended"]:
             self.clear_at = pygame.time.get_ticks() + PAUSE_MS
 
     def show_popup(self, text: str) -> None:
@@ -176,6 +179,9 @@ class GameScreen(Screen):
         if self.popup:
             popup = font.render(self.popup, True, ERROR_COLOR)
             self.screen.blit(popup, popup.get_rect(center=(self.center_x, int(self.height * 0.115))))
+        elif self.waiting_for_opponent:
+            waiting = self.fonts.keyboard_letters.render("Waiting for opponent to finish...", True, TEXT_COLOR)
+            self.screen.blit(waiting, waiting.get_rect(center=(self.center_x, int(self.height * 0.115))))
 
     def _draw_board(self) -> None:
         rows = self.state.rows
