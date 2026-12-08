@@ -12,7 +12,7 @@ from client.screens.results import ResultsScreen
 TILE_COLORS = {
     "correct": (108, 169, 101),
     "present": (200, 182, 83),
-    "incorrect": (120, 124, 127),
+    "incorrect": (58, 58, 60),
 }
 BASE_KEY_COLOR = (129, 131, 132)
 EMPTY_OUTLINE = (55, 55, 55)
