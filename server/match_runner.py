@@ -3,7 +3,7 @@
 import asyncio
 
 from game_engine.models import MatchStatus
-from game_engine.match_winner import decide_winner, build_result
+from game_engine.match_winner import decide_winner, build_result, is_decided
 from server.connection_manager import ConnectionManager
 from server.match_manager import MatchManager
 from server.ws_messages import MatchEndMessage, TickMessage
@@ -39,15 +39,33 @@ class MatchRunner:
             
             match = self._manager.get_match(code)
             await self._tick_down(code, "active", match.config.duration_seconds)
-            self._manager.finish_match(code)
-            
-            winner = decide_winner(*match.players.values())
-            for player in match.players.values():
-                await self._connections.send_to(
-                    code, player.player_id, MatchEndMessage(result=build_result(player, winner))
-                )
+            await self._end_match(code)
         finally:
             self._tasks.pop(code, None)
+
+
+    async def _end_match(self, code: str) -> None:
+        self._manager.finish_match(code)
+
+        match = self._manager.get_match(code)
+        winner = decide_winner(*match.players.values())
+        for player in match.players.values():
+            await self._connections.send_to(
+                code, player.player_id, MatchEndMessage(result=build_result(player, winner))
+            )
+
+
+    async def end_if_decided(self, code: str) -> None:
+        match = self._manager.get_match(code)
+        if match.status != MatchStatus.ACTIVE:
+            return
+        if not is_decided(*match.players.values(), match.config):
+            return
+        task = self._tasks.pop(code, None)
+        if task is not None:
+            task.cancel()
+        await self._end_match(code)
+
 
     async def _tick_down(self, code: str, phase: str, seconds: int) -> None:
         for seconds_left in range(seconds, 0, -1):
