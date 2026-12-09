@@ -17,12 +17,12 @@ class ResultsScreen(Screen):
         self.center_x = width // 2
         padding = (height // 30, height // 60)
         self.home_button = Button(
-            (self.center_x, int(height * 0.7)),
+            (self.center_x, int(height * 0.8)),
             "Home", self.fonts.body, TEXT_COLOR, HOVER_COLOR, padding, 3,
         )
 
     def heading(self) -> str:
-        return HEADINGS.get(self.app.match_result.result, "Match over")
+        return HEADINGS.get(self.app.match_result.result, " - ")
 
     def handle_input(self, event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -47,9 +47,14 @@ class ResultsScreen(Screen):
         self.screen.blit(heading, heading.get_rect(center=(self.center_x, int(height * 0.4))))
 
         solved = self.fonts.body.render(
-            f"puzzles solved: {self.app.match_result.solved_count}", True, TEXT_COLOR
+            f"Puzzles solved: {self.app.match_result.solved_count}", True, TEXT_COLOR
         )
         self.screen.blit(solved, solved.get_rect(center=(self.center_x, int(height * 0.55))))
+
+        guesses = self.fonts.body.render(
+            f"Total guesses: {self.app.match_result.total_guesses}", True, TEXT_COLOR
+        )
+        self.screen.blit(guesses, guesses.get_rect(center=(self.center_x, int(height * 0.65))))
 
         self.home_button.change_color(pygame.mouse.get_pos())
         self.home_button.draw(self.screen)

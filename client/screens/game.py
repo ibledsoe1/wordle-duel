@@ -136,7 +136,7 @@ class GameScreen(Screen):
             else:
                 self.opponent_clear_at = None
         elif message["type"] == "match_end":
-            self.app.match_result = MatchResult(message["result"], self.state.solved_count)
+            self.app.match_result = MatchResult(message["result"], self.state.solved_count, self.state.total_guesses)
             self.app.switch_screen(ResultsScreen)
 
 
@@ -190,14 +190,16 @@ class GameScreen(Screen):
         heading = font.render("Your progress:", True, TEXT_COLOR)
         self.screen.blit(heading, heading.get_rect(topright=(right - int(self.width * 0.03), y)))
 
-        solved = font.render(f"Solved: {self.state.solved_count}/", True, TEXT_COLOR)
+        # NOTE: add total puzzle count after semester is over
+        solved = font.render(f"Solved: {self.state.solved_count}", True, TEXT_COLOR)
         self.screen.blit(solved, solved.get_rect(topright=(right - int(self.width * 0.03), y + line_h)))
-        
-        guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
-        self.screen.blit(guesses, guesses.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 2))))
+
+        # NOTE: Figure this out after this semester is over
+        # guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
+        # self.screen.blit(guesses, guesses.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 2))))
 
         puzzle = font.render(f"Puzzle {self.state.puzzle_number}", True, TEXT_COLOR)
-        self.screen.blit(puzzle, puzzle.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 3))))
+        self.screen.blit(puzzle, puzzle.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 2))))
 
 
     def _draw_board(self) -> None:
@@ -236,16 +238,16 @@ class GameScreen(Screen):
         title = font.render("Opponent progress:", True, TEXT_COLOR)
         self.screen.blit(title, (x, y))
 
-        solved = font.render(f"Solved: {self.opponent.solved_count}/", True, TEXT_COLOR)
+        solved = font.render(f"Solved: {self.opponent.solved_count}", True, TEXT_COLOR)
         self.screen.blit(solved, (x, y + line_h))
 
-        guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
-        self.screen.blit(guesses, (x, y + (line_h * 2)))
+        # guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
+        # self.screen.blit(guesses, (x, y + (line_h * 2)))
 
         puzzle = font.render(f"Puzzle {self.opponent.puzzle_number}", True, TEXT_COLOR)
-        self.screen.blit(puzzle, (x, y + (line_h * 3)))
+        self.screen.blit(puzzle, (x, y + (line_h * 2)))
 
-        grid_top = y + (line_h * 4.25)
+        grid_top = y + (line_h * 3.25)
         step = self.mini_tile + self.mini_gap
         for row in range(MAX_GUESSES):
             for col in range(WORD_LENGTH):

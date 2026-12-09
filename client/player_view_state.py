@@ -17,6 +17,7 @@ class PlayerViewState:
         self.current = "" # letters typed for the next guess
         self.puzzle_index = 0
         self.solved_count = 0
+        self.total_guesses = 0
         self.key_colors: dict[str, str] = {} # best known color per letter
         self.finished = False
 
@@ -42,6 +43,7 @@ class PlayerViewState:
 
     def apply_result(self, guess: str, colors: list[str], puzzle_ended: bool, solved: bool) -> None:
         guess = guess.upper()
+        self.total_guesses += 1
         self.rows.append((guess, list(colors)))
 
         # this updates the colors on the keyboard UI
