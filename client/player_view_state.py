@@ -15,9 +15,15 @@ class PlayerViewState:
     def __init__(self) -> None:
         self.rows: list[tuple[str, list[str]]] = [] # list of rows on screen, each row contains the guess and the colors of the guess letters
         self.current = "" # letters typed for the next guess
+        self.puzzle_index = 0
         self.solved_count = 0
         self.key_colors: dict[str, str] = {} # best known color per letter
         self.finished = False
+
+    @property
+    def puzzle_number(self) -> int:
+        """1-based number for display"""
+        return self.puzzle_index + 1
 
     def type_letter(self, letter: str) -> None:
         if self.finished or len(self.current) >= WORD_LENGTH:
@@ -47,6 +53,7 @@ class PlayerViewState:
         self.current = ""
         if puzzle_ended:
             self.finished = True
+            self.puzzle_index += 1
             if solved:
                 self.solved_count += 1
 
