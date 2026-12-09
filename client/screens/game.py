@@ -157,6 +157,7 @@ class GameScreen(Screen):
     
     def draw(self) -> None:
         self._draw_top_bar()
+        self._draw_player_progress()
         self._draw_opponent_panel()
         self._draw_board()
         self._draw_keyboard()
@@ -173,15 +174,31 @@ class GameScreen(Screen):
         text = font.render(clock, True, TEXT_COLOR)
         self.screen.blit(text, text.get_rect(center=(self.center_x, y)))
 
-        solved = font.render(f"Solved: {self.state.solved_count}", True, TEXT_COLOR)
-        self.screen.blit(solved, solved.get_rect(midright=(self.width - int(self.width * 0.03), y)))
-
         if self.popup:
             popup = font.render(self.popup, True, ERROR_COLOR)
             self.screen.blit(popup, popup.get_rect(center=(self.center_x, int(self.height * 0.115))))
         elif self.waiting_for_opponent:
             waiting = self.fonts.keyboard_letters.render("Waiting for opponent to finish...", True, TEXT_COLOR)
             self.screen.blit(waiting, waiting.get_rect(center=(self.center_x, int(self.height * 0.115))))
+
+    def _draw_player_progress(self) -> None:
+        font = self.fonts.keyboard_letters
+        line_h = font.get_linesize() * 1.2
+        right = self.width - int(self.width * 0.01)
+        y = int(self.height * 0.04)
+
+        heading = font.render("Your progress:", True, TEXT_COLOR)
+        self.screen.blit(heading, heading.get_rect(topright=(right - int(self.width * 0.03), y)))
+
+        solved = font.render(f"Solved: {self.state.solved_count}/", True, TEXT_COLOR)
+        self.screen.blit(solved, solved.get_rect(topright=(right - int(self.width * 0.03), y + line_h)))
+        
+        guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
+        self.screen.blit(guesses, guesses.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 2))))
+
+        puzzle = font.render(f"Puzzle {self.state.puzzle_number}", True, TEXT_COLOR)
+        self.screen.blit(puzzle, puzzle.get_rect(topright=(right - int(self.width * 0.03), y + (line_h * 3))))
+
 
     def _draw_board(self) -> None:
         rows = self.state.rows
@@ -210,18 +227,25 @@ class GameScreen(Screen):
                     self.screen.blit(char, char.get_rect(center=rect.center))
 
     def _draw_opponent_panel(self) -> None:
-        font = self.fonts.body
-        line_h = font.get_linesize()
+        font = self.fonts.keyboard_letters
+        line_h = font.get_linesize() * 1.2
         x = int(self.width * 0.03)
         y = int(self.height * 0.04)
         grid_offset = int(self.width * 0.03)
 
-        title = font.render("Opponent", True, TEXT_COLOR)
+        title = font.render("Opponent progress:", True, TEXT_COLOR)
         self.screen.blit(title, (x, y))
-        puzzle = font.render(f"Puzzle {self.opponent.puzzle_number}", True, TEXT_COLOR)
-        self.screen.blit(puzzle, (x, y + line_h))
 
-        grid_top = y + 2 * line_h + self.mini_gap * 4
+        solved = font.render(f"Solved: {self.opponent.solved_count}/", True, TEXT_COLOR)
+        self.screen.blit(solved, (x, y + line_h))
+
+        guesses = font.render(f"Total Guesses: ", True, TEXT_COLOR)
+        self.screen.blit(guesses, (x, y + (line_h * 2)))
+
+        puzzle = font.render(f"Puzzle {self.opponent.puzzle_number}", True, TEXT_COLOR)
+        self.screen.blit(puzzle, (x, y + (line_h * 3)))
+
+        grid_top = y + (line_h * 4.25)
         step = self.mini_tile + self.mini_gap
         for row in range(MAX_GUESSES):
             for col in range(WORD_LENGTH):
@@ -231,10 +255,6 @@ class GameScreen(Screen):
                     pygame.draw.rect(self.screen, color, rect, border_radius=2)
                 else:
                     pygame.draw.rect(self.screen, EMPTY_OUTLINE, rect, width=1, border_radius=2)
-
-        solved_y = grid_top + MAX_GUESSES * step + self.mini_gap * 4
-        solved = font.render(f"Solved: {self.opponent.solved_count}", True, TEXT_COLOR)
-        self.screen.blit(solved, (x, solved_y))
 
     def _draw_keyboard(self) -> None:
         for label, rect in self.keys:
