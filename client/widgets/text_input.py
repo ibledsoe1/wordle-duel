@@ -2,10 +2,11 @@ import pygame
 from client.config import TEXT_COLOR, HOVER_COLOR
 
 class TextInput:
-    def __init__(self, pos, width, font, placeholder, max_length):
+    def __init__(self, pos, width, font, placeholder, max_length, uppercase=False):
         self.font = font
         self.placeholder = placeholder
         self.max_length = max_length
+        self.uppercase = uppercase
         self.text = ""
         self.active = False
         height = font.get_height() + font.get_height() // 2
@@ -31,4 +32,4 @@ class TextInput:
             if event.key == pygame.K_BACKSPACE:
                 self.text = self.text[:-1]
             elif event.unicode.isprintable() and event.unicode and len(self.text) < self.max_length:
-                self.text += event.unicode
+                self.text += event.unicode.upper() if self.uppercase else event.unicode

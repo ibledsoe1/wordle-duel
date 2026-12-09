@@ -25,7 +25,7 @@ class JoinMatchScreen(Screen):
         self.center_x = width // 2
         self.duration = DEFAULT_DURATION
         self.name_input = TextInput((self.center_x, int(height * 0.3)), int(width * 0.4), font, "Your name", NAME_MAX_LENGTH)
-        self.code_input = TextInput((self.center_x, int(height * 0.45)), int(width * 0.4), font, "Match Code", CODE_MAX_LENGTH)
+        self.code_input = TextInput((self.center_x, int(height * 0.45)), int(width * 0.4), font, "Match Code", CODE_MAX_LENGTH, uppercase=True)
         self.inputs = [self.name_input, self.code_input]
         self.name_input.active = True
         
